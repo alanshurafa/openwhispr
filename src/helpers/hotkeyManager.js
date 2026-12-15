@@ -52,8 +52,15 @@ const COSMIC_FAILURE_REASONS = {
 const RIGHT_SIDE_MODIFIER_PATTERN =
   /^Right(Control|Ctrl|Alt|Option|Shift|Command|Cmd|Super|Meta|Win)$/i;
 
+// Also true for a lone Left Alt on Windows, which the native listener watches too.
 function isRightSideModifier(hotkey) {
-  return RIGHT_SIDE_MODIFIER_PATTERN.test(hotkey);
+  return RIGHT_SIDE_MODIFIER_PATTERN.test(hotkey) || isLoneLeftAlt(hotkey);
+}
+
+// Left Alt also starts Alt+Tab and menu shortcuts, so it acts on release and
+// only when no other key was pressed with it.
+function isLoneLeftAlt(hotkey) {
+  return process.platform === "win32" && hotkey === "LeftAlt";
 }
 
 // Modifier-only combos (e.g. "Control+Super") bypass globalShortcut on Windows
@@ -2189,5 +2196,6 @@ module.exports = HotkeyManager;
 module.exports.isGlobeLikeHotkey = isGlobeLikeHotkey;
 module.exports.isModifierOnlyHotkey = isModifierOnlyHotkey;
 module.exports.isRightSideModifier = isRightSideModifier;
+module.exports.isLoneLeftAlt = isLoneLeftAlt;
 module.exports.isMouseButtonHotkey = isMouseButtonHotkey;
 module.exports.isIntlBackslashHotkey = isIntlBackslashHotkey;

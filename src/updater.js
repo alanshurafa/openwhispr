@@ -3,7 +3,8 @@ const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
 
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
 // installs are updated by the package manager instead.
-const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.APPIMAGE);
+// Fork build: an official release would replace it and drop its changes.
+const isUpdaterSupported = false;
 
 class UpdateManager {
   constructor({ getPolicy = null } = {}) {

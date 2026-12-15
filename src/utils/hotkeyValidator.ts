@@ -678,7 +678,9 @@ export function validateHotkey(
 
   if (!hasBaseKey && modifierCount === 1) {
     const singleMod = parts[0];
-    if (!isRightSideModifier(singleMod)) {
+    const isWindowsLeftAlt =
+      platform === "win32" && normalizeModifier(singleMod, platform) === "LeftAlt";
+    if (!isRightSideModifier(singleMod) && !isWindowsLeftAlt) {
       return {
         valid: false,
         error:

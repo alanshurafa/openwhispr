@@ -2358,8 +2358,24 @@ async function startApp() {
 
     // Dictation supports push-to-talk and needs the overlay window; meeting
     // drives other windows (matching their globalShortcut callbacks and macOS).
+    // A lone Left Alt in Tap mode waits for a clean, short release (no chord).
+    const { isLoneLeftAlt } = require("./src/helpers/hotkeyManager");
+    const LEFT_ALT_MAX_TAP_MS = 600;
+    let leftAltDownAt = 0;
+    const waitsForRelease = (key) =>
+      isLoneLeftAlt(key) &&
+      !(hotkeyManager.slotHasHotkey("dictation", key) && windowManager.getActivationMode() === "push");
+
     const dispatchNativeKeyDown = (key) => {
       hotkeyManager.logHotkeyEvent("native-listener", "down", key);
+      if (waitsForRelease(key)) {
+        leftAltDownAt = Date.now();
+        return;
+      }
+      activateNativeKey(key);
+    };
+
+    const activateNativeKey = (key) => {
       if (hotkeyManager.slotHasHotkey("dictation", key)) {
         if (!isLiveWindow(windowManager.mainWindow)) return;
         if (windowManager.getActivationMode() === "push") {
@@ -2383,6 +2399,12 @@ async function startApp() {
     // Only dictation drives push-to-talk, so only its key-up matters.
     const dispatchNativeKeyUp = (key) => {
       hotkeyManager.logHotkeyEvent("native-listener", "up", key);
+      if (waitsForRelease(key)) {
+        const isTap = leftAltDownAt > 0 && Date.now() - leftAltDownAt <= LEFT_ALT_MAX_TAP_MS;
+        leftAltDownAt = 0;
+        if (isTap) activateNativeKey(key);
+        return;
+      }
       if (!hotkeyManager.slotHasHotkey("dictation", key)) return;
       if (windowManager.winPushState?.active) {
         windowManager.handleWindowsPushKeyUp(key);
@@ -2396,6 +2418,13 @@ async function startApp() {
 
     nativeKeyManager.on("key-down", dispatchNativeKeyDown);
     nativeKeyManager.on("key-up", dispatchNativeKeyUp);
+    nativeKeyManager.on("key-chord", (key) => {
+      hotkeyManager.logHotkeyEvent("native-listener", "chord", key);
+      leftAltDownAt = 0;
+      if (windowManager.winPushState?.active && windowManager.winPushState.key === key) {
+        windowManager.cancelDictationExternal();
+      }
+    });
 
     nativeKeyManager.on("error", (error) => {
       debugLogger.warn("[Push-to-Talk] Native key listener error", { error: error.message });

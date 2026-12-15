@@ -301,7 +301,7 @@ export function HotkeyInput({
       if (heldKinds.length === 1) {
         const kind = heldKinds[0];
         const token = heldModifierToken(kind, codes[kind], platform);
-        if (token.startsWith("Right")) {
+        if (token.startsWith("Right") || (platform === "win32" && token === "LeftAlt")) {
           return { kind: "hotkey", hotkey: token };
         }
         const rightSideToken =

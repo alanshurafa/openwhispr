@@ -18,6 +18,7 @@
 static HHOOK g_hook = NULL;
 static DWORD g_targetVk = 0;
 static BOOL g_isKeyDown = FALSE;
+static BOOL g_chordReported = FALSE;
 
 // Modifier key requirements
 static BOOL g_requireCtrl = FALSE;
@@ -38,7 +39,8 @@ typedef enum {
     EVENT_NONE = 0,
     EVENT_READY = 1,
     EVENT_KEY_DOWN = 2,
-    EVENT_KEY_UP = 3
+    EVENT_KEY_UP = 3,
+    EVENT_KEY_CHORD = 4
 } OutputEventType;
 
 #define OUTPUT_QUEUE_CAPACITY 256
@@ -85,6 +87,9 @@ static DWORD WINAPI OutputThreadProc(LPVOID param) {
                 flushed = TRUE;
             } else if (event == EVENT_KEY_UP) {
                 printf("KEY_UP\n");
+                flushed = TRUE;
+            } else if (event == EVENT_KEY_CHORD) {
+                printf("KEY_CHORD\n");
                 flushed = TRUE;
             }
         }
@@ -274,6 +279,9 @@ DWORD ParseKeyCode(const char* keyName) {
     if (_stricmp(keyName, "CapsLock") == 0) return VK_CAPITAL;
     if (_stricmp(keyName, "NumLock") == 0) return VK_NUMLOCK;
 
+    // Left Alt alone: the app ignores presses that turn into a chord (KEY_CHORD)
+    if (_stricmp(keyName, "LeftAlt") == 0) return VK_LMENU;
+
     // Right-side modifier keys (used as single-key hotkeys)
     if (_stricmp(keyName, "RightAlt") == 0 || _stricmp(keyName, "RightOption") == 0) return VK_RMENU;
     if (_stricmp(keyName, "RightControl") == 0 || _stricmp(keyName, "RightCtrl") == 0) return VK_RCONTROL;
@@ -372,12 +380,20 @@ LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
             return CallNextHookEx(g_hook, nCode, wParam, lParam);
         }
 
+        // Left Alt is also half of Alt+Tab and friends: another key means a chord.
+        if (g_targetVk == VK_LMENU && g_isKeyDown && isKeyDown && !g_chordReported &&
+            kbd->vkCode != g_targetVk) {
+            g_chordReported = TRUE;
+            EnqueueOutputEvent(EVENT_KEY_CHORD);
+        }
+
         // Check for the target key
         if (kbd->vkCode == g_targetVk) {
             if (isKeyDown) {
                 // Only trigger if modifiers are satisfied and not already down
                 if (!g_isKeyDown && AreRequiredModifiersPressed()) {
                     g_isKeyDown = TRUE;
+                    g_chordReported = FALSE;
                     EnqueueOutputEvent(EVENT_KEY_DOWN);
                 }
             } else if (isKeyUp) {

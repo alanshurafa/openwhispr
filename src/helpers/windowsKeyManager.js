@@ -184,6 +184,11 @@ class WindowsKeyManager extends EventEmitter {
       return;
     }
 
+    if (line === "KEY_CHORD") {
+      this.emit("key-chord", key);
+      return;
+    }
+
     debugLogger.debug("[WindowsKeyManager] Unknown output", { key, line });
   }
 
