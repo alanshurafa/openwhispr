@@ -62,6 +62,7 @@ function waitOrAbort(ms, signal) {
   });
 }
 const HEALTH_CHECK_INTERVAL_MS = 5000;
+const GPU_MODEL_FILE = "model.gguf";
 const FLOAT32_BYTES_PER_SAMPLE = 4;
 const ONLINE_CHUNK_BYTES = 8000 * FLOAT32_BYTES_PER_SAMPLE;
 const FLOAT32_BYTES_PER_SECOND = 16000 * FLOAT32_BYTES_PER_SAMPLE;
@@ -162,6 +163,21 @@ class ParakeetWsServer {
     this.stopController = new AbortController();
     this.activeTranscriptions = new Set();
     this.healthCheckInterval = null;
+    // Set once the GPU server fails, so every later start goes straight to sherpa.
+    this.gpuFailed = false;
+  }
+
+  // Optional: native/parakeet-gpu-ws speaks sherpa's offline protocol but runs a
+  // GGUF copy of the model on the GPU. Used only when that file sits in the
+  // model's folder; any startup failure falls back to sherpa on the CPU.
+  _gpuServer(modelDir, runtime, hotwords) {
+    if (this.gpuFailed || runtime !== "offline" || hotwords) return null;
+    const model = path.join(modelDir, GPU_MODEL_FILE);
+    if (!fs.existsSync(model)) return null;
+    const binary = resolveBinaryPath(
+      `parakeet-gpu-ws-${process.platform}-${process.arch}${process.platform === "win32" ? ".exe" : ""}`
+    );
+    return binary ? { binary, model } : null;
   }
 
   getWsBinaryPath(runtime = "offline") {
@@ -263,7 +279,19 @@ class ParakeetWsServer {
           await this._doStart(modelName, modelDir, runtime, language, hotwords, stopSignal);
         } catch (error) {
           stopSignal.throwIfAborted();
-          if (!hotwords || isLocalModelPolicyRefusal(error)) throw error;
+          if (isLocalModelPolicyRefusal(error)) throw error;
+          if (this._gpuServer(modelDir, runtime, hotwords)) {
+            debugLogger.warn("GPU speech server failed to start, using the CPU", {
+              error: error.message,
+            });
+            this.gpuFailed = true;
+            await this._stopProcess();
+            stopSignal.throwIfAborted();
+            await this._doStart(modelName, modelDir, runtime, language, hotwords, stopSignal);
+            this.hotwordsKey = hotwordsKey;
+            return;
+          }
+          if (!hotwords) throw error;
           // The dictionary has nothing to do with who listens on the port
           if (error.portShared || error.portUnowned) throw error;
           // A dictionary sherpa cannot read must not cost local transcription.
@@ -286,7 +314,8 @@ class ParakeetWsServer {
   }
 
   async _doStart(modelName, modelDir, runtime, language, hotwords, stopSignal) {
-    const wsBinary = this.getWsBinaryPath(runtime);
+    const gpu = this._gpuServer(modelDir, runtime, hotwords);
+    const wsBinary = gpu?.binary ?? this.getWsBinaryPath(runtime);
     if (!wsBinary) throw new Error(`sherpa-onnx ${runtime} WS server binary not found`);
     if (!fs.existsSync(modelDir)) throw new Error(`Model directory not found: ${modelDir}`);
 
@@ -323,7 +352,7 @@ class ParakeetWsServer {
         modelName,
       });
     }
-    const args = [
+    const sherpaArgs = [
       ...(qwen ? [] : [`--tokens=${path.join(modelDir, "tokens.txt")}`]),
       ...modelArgs,
       ...(runtime === "offline" && sherpaModelType ? [`--model-type=${sherpaModelType}`] : []),
@@ -346,6 +375,8 @@ class ParakeetWsServer {
             `--num-work-threads=${qwen ? 1 : OFFLINE_WORK_THREADS}`,
           ]),
     ];
+
+    const args = gpu ? [`--model=${gpu.model}`, `--port=${this.port}`] : sherpaArgs;
 
     let hotwordsDir = null;
     try {

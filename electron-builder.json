@@ -116,6 +116,7 @@
         "whisper-server-*",
         "llama/**",
         "sherpa-onnx-*",
+        "parakeet-gpu-ws-*",
         "parakeet-coreml-*",
         "yt-dlp-*",
         "qdrant-*",
