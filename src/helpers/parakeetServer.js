@@ -78,8 +78,18 @@ class ParakeetServerManager {
     this.coreMlReloadTimer = null;
   }
 
+  // A GGUF copy of Cohere Transcribe 2 runs on the GPU instead of ONNX Runtime.
+  hasCohereGpuModel(modelName) {
+    return (
+      getModelType(modelName) === "cohere-transcribe-v2" &&
+      this.wsServer.hasGpuModel(path.join(this.getModelsDir(), modelName))
+    );
+  }
+
   shouldUseCohereOnnx(modelName) {
-    return getModelType(modelName) === "cohere-transcribe-v2";
+    return (
+      getModelType(modelName) === "cohere-transcribe-v2" && !this.hasCohereGpuModel(modelName)
+    );
   }
 
   isCoreMlDownloaded(modelName) {
@@ -204,6 +214,7 @@ class ParakeetServerManager {
     ) {
       return true;
     }
+    if (this.hasCohereGpuModel(modelName)) return true;
     return getRequiredModelFiles(modelName).every((file) => fileExists(path.join(modelDir, file)));
   }
 

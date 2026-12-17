@@ -180,6 +180,10 @@ class ParakeetWsServer {
     return binary ? { binary, model } : null;
   }
 
+  hasGpuModel(modelDir) {
+    return this._gpuServer(modelDir, "offline", null) !== null;
+  }
+
   getWsBinaryPath(runtime = "offline") {
     const platformArch = `${process.platform}-${process.arch}`;
     const prefix = runtime === "online" ? "sherpa-onnx-online-ws" : "sherpa-onnx-ws";
@@ -280,7 +284,12 @@ class ParakeetWsServer {
         } catch (error) {
           stopSignal.throwIfAborted();
           if (isLocalModelPolicyRefusal(error)) throw error;
-          if (this._gpuServer(modelDir, runtime, hotwords)) {
+          // sherpa has no decoder for Cohere Transcribe 2, so there is nothing to
+          // fall back to here; the next start tries the GPU again.
+          if (
+            getModelType(modelName) !== "cohere-transcribe-v2" &&
+            this._gpuServer(modelDir, runtime, hotwords)
+          ) {
             debugLogger.warn("GPU speech server failed to start, using the CPU", {
               error: error.message,
             });

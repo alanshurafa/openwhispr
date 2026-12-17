@@ -135,7 +135,7 @@ class ParakeetManager {
     const name = path.basename(modelDir);
     const modelType = getModelType(name);
     if (modelType === "qwen3-asr" || modelType === "cohere-transcribe-v2") {
-      return getRequiredModelFiles(name).reduce(
+      return [...getRequiredModelFiles(name), "model.gguf"].reduce(
         (bytes, file) =>
           bytes + (fs.statSync(path.join(modelDir, file), { throwIfNoEntry: false })?.size || 0),
         0

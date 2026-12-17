@@ -129,6 +129,7 @@ export function correctDictionaryWords(
     }
   }
   if (!text || entries.length === 0) return text;
+  const exactKeys = new Set(entries.map((entry) => entry.key));
 
   const phonetic = !language || language === "auto" || /^en\b/i.test(language);
   // Odd items are the whitespace between words, which is kept as it was.
@@ -142,14 +143,19 @@ export function correctDictionaryWords(
 
     if (first?.key) {
       let key = "";
+      let hasExactWord = false;
       for (let count = 1; count <= MAX_NGRAM; count++) {
         const last = i + (count - 1) * 2;
         const token = tokens[last];
         if (!token?.key || (count > 1 && token.prefix)) break;
         key += token.key;
         if (key.length > MAX_KEY_LENGTH) break;
+        hasExactWord ||= exactKeys.has(token.key);
         for (const entry of entries) {
           const score = matchScore(key, count, entry, phonetic);
+          // A word already spelled like an entry is right, so it is not a piece of
+          // another one: "Open Claude Code" is not "OpenClaw_Secure".
+          if (score && hasExactWord && count > 1 && count !== entry.wordCount) continue;
           if (score !== null && (best === null || score < best.score)) {
             best = { score, entry, last };
           }
