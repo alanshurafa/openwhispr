@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Check, ChevronDown, Copy } from "../icons";
+import { Check, ChevronDown, ClipboardCheck, Copy } from "../icons";
 import { useTranslation } from "react-i18next";
 import { useCopyFeedback } from "../../hooks/useCopyFeedback";
 import { useStickToBottom } from "../../hooks/useStickToBottom";
@@ -16,6 +16,8 @@ interface LiveTranscriptPanelProps {
   contentVisible: boolean;
   onCollapse: () => void;
   onHoldChange?: (held: boolean) => void;
+  /** While recording: stop and paste without the automatic Enter. */
+  onPasteOnly?: () => void;
 }
 
 const COPIED_RESET_MS = 1600;
@@ -29,6 +31,7 @@ export function LiveTranscriptPanel({
   contentVisible,
   onCollapse,
   onHoldChange,
+  onPasteOnly,
 }: LiveTranscriptPanelProps) {
   const { t } = useTranslation();
   const {
@@ -100,6 +103,20 @@ export function LiveTranscriptPanel({
           }`}
           aria-hidden={!controlsVisible}
         >
+          {onPasteOnly && (
+            <button
+              type="button"
+              onClick={onPasteOnly}
+              disabled={!controlsVisible}
+              tabIndex={controlsVisible ? 0 : -1}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-default/35 bg-surface-secondary px-3 text-sm text-primary shadow-[var(--shadow-card)] transition-colors hover:border-default/60 hover:bg-surface-tertiary disabled:pointer-events-none"
+              aria-label={t("transcriptionPreview.pasteOnlyDescription")}
+              title={t("transcriptionPreview.pasteOnlyDescription")}
+            >
+              <ClipboardCheck className="size-4" />
+              {t("transcriptionPreview.pasteOnly")}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void handleCopy()}

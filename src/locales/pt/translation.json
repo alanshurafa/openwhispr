@@ -7187,6 +7187,8 @@
     "history": "Histórico"
   },
   "transcriptionPreview": {
+    "pasteOnly": "Colar",
+    "pasteOnlyDescription": "Parar e colar sem pressionar Enter",
     "label": "Pré-visualização",
     "listening": "Ouvindo...",
     "polishing": "Aperfeiçoando...",

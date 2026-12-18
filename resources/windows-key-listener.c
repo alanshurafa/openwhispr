@@ -40,7 +40,8 @@ typedef enum {
     EVENT_READY = 1,
     EVENT_KEY_DOWN = 2,
     EVENT_KEY_UP = 3,
-    EVENT_KEY_CHORD = 4
+    EVENT_KEY_CHORD = 4,
+    EVENT_SHIFT_HELD = 5
 } OutputEventType;
 
 #define OUTPUT_QUEUE_CAPACITY 256
@@ -90,6 +91,9 @@ static DWORD WINAPI OutputThreadProc(LPVOID param) {
                 flushed = TRUE;
             } else if (event == EVENT_KEY_CHORD) {
                 printf("KEY_CHORD\n");
+                flushed = TRUE;
+            } else if (event == EVENT_SHIFT_HELD) {
+                printf("SHIFT_HELD\n");
                 flushed = TRUE;
             }
         }
@@ -367,6 +371,78 @@ static BOOL ForegroundIsIgnored(void) {
     return g_lastForegroundIgnored;
 }
 
+// In a listed game the hotkey still works from a real keyboard. Mouse buttons
+// mapped to the key arrive from a virtual keyboard (Logitech G Hub's), and
+// those stay with the game. The low-level hook cannot see which device a key
+// came from, so in a game it defers, and the raw input that follows decides.
+// More virtual devices can be added in OPENWHISPR_HOTKEY_IGNORE_DEVICES.
+static char g_ignoreDevices[1024] = "VID_046D&PID_C232";
+static BOOL g_gamePending = FALSE;
+
+static void LoadIgnoreDevices(void) {
+    const char* extra = getenv("OPENWHISPR_HOTKEY_IGNORE_DEVICES");
+    if (extra && *extra && strlen(g_ignoreDevices) + strlen(extra) + 2 < sizeof(g_ignoreDevices)) {
+        strcat(g_ignoreDevices, ";");
+        strcat(g_ignoreDevices, extra);
+    }
+}
+
+static BOOL DeferForGame(void) {
+    if (!ForegroundIsIgnored()) return FALSE;
+    g_gamePending = TRUE;
+    return TRUE;
+}
+
+static BOOL DeviceIsIgnored(HANDLE device) {
+    if (!device) return TRUE;  // injected input has no device
+    char name[512] = {0};
+    UINT size = sizeof(name);
+    if (GetRawInputDeviceInfoA(device, RIDI_DEVICENAME, name, &size) == (UINT)-1) return TRUE;
+    _strupr(name);
+    char list[1024];
+    strcpy(list, g_ignoreDevices);
+    for (char* tok = strtok(list, ";"); tok; tok = strtok(NULL, ";")) {
+        _strupr(tok);
+        if (strstr(name, tok)) return TRUE;
+    }
+    return FALSE;
+}
+
+static void StartPress(void) {
+    g_isKeyDown = TRUE;
+    g_chordReported = FALSE;
+    // Shift held with the hotkey (and not part of it) marks this press, so the
+    // app can paste without pressing Enter.
+    if (g_shiftDown && !g_requireShift) EnqueueOutputEvent(EVENT_SHIFT_HELD);
+    EnqueueOutputEvent(EVENT_KEY_DOWN);
+}
+
+static LRESULT CALLBACK RawInputWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    if (msg == WM_INPUT && g_gamePending) {
+        RAWINPUT raw;
+        UINT size = sizeof(raw);
+        if (GetRawInputData((HRAWINPUT)lParam, RID_INPUT, &raw, &size, sizeof(RAWINPUTHEADER)) !=
+                (UINT)-1 &&
+            raw.header.dwType == RIM_TYPEKEYBOARD && !(raw.data.keyboard.Flags & RI_KEY_BREAK)) {
+            g_gamePending = FALSE;
+            if (!g_isKeyDown && !DeviceIsIgnored(raw.header.hDevice)) StartPress();
+        }
+    }
+    return DefWindowProcA(hwnd, msg, wParam, lParam);
+}
+
+static void RegisterRawKeyboard(void) {
+    WNDCLASSA wc = {0};
+    wc.lpfnWndProc = RawInputWndProc;
+    wc.lpszClassName = "OpenWhisprRawKeys";
+    RegisterClassA(&wc);
+    HWND hwnd = CreateWindowA("OpenWhisprRawKeys", "", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, NULL, NULL);
+    RAWINPUTDEVICE rid = {1, 6, RIDEV_INPUTSINK, hwnd};
+    if (!hwnd || !RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
+        fprintf(stderr, "Warning: raw keyboard input unavailable; the hotkey stays off in games\n");
+    }
+}
+
 LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
     if (nCode == HC_ACTION) {
         KBDLLHOOKSTRUCT* kbd = (KBDLLHOOKSTRUCT*)lParam;
@@ -436,10 +512,8 @@ LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
         if (kbd->vkCode == g_targetVk) {
             if (isKeyDown) {
                 // Only trigger if modifiers are satisfied and not already down
-                if (!g_isKeyDown && AreRequiredModifiersPressed() && !ForegroundIsIgnored()) {
-                    g_isKeyDown = TRUE;
-                    g_chordReported = FALSE;
-                    EnqueueOutputEvent(EVENT_KEY_DOWN);
+                if (!g_isKeyDown && AreRequiredModifiersPressed() && !DeferForGame()) {
+                    StartPress();
                 }
             } else if (isKeyUp) {
                 // Target key released
@@ -567,6 +641,8 @@ int main(int argc, char* argv[]) {
 
     // Install the low-level keyboard hook
     LoadIgnoreExes();
+    LoadIgnoreDevices();
+    RegisterRawKeyboard();
     g_hook = SetWindowsHookEx(WH_KEYBOARD_LL, LowLevelKeyboardProc, NULL, 0);
     if (!g_hook) {
         fprintf(stderr, "Error: Failed to install keyboard hook (error %lu)\n", GetLastError());

@@ -8017,6 +8017,8 @@
     "history": "السجل"
   },
   "transcriptionPreview": {
+    "pasteOnly": "لصق",
+    "pasteOnlyDescription": "إيقاف ولصق دون الضغط على Enter",
     "label": "معاينة",
     "listening": "جاري الاستماع...",
     "polishing": "جاري التحسين...",

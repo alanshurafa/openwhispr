@@ -7461,6 +7461,8 @@
     "history": "Historique"
   },
   "transcriptionPreview": {
+    "pasteOnly": "Coller",
+    "pasteOnlyDescription": "Arrêter et coller sans appuyer sur Entrée",
     "label": "Aperçu",
     "listening": "Écoute...",
     "polishing": "Finalisation...",

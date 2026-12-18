@@ -7181,6 +7181,8 @@
     "history": "Historial"
   },
   "transcriptionPreview": {
+    "pasteOnly": "Pegar",
+    "pasteOnlyDescription": "Detener y pegar sin pulsar Intro",
     "label": "Vista previa",
     "listening": "Escuchando...",
     "polishing": "Corrigiendo...",

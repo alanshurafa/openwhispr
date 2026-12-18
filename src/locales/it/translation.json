@@ -7181,6 +7181,8 @@
     "history": "Cronologia"
   },
   "transcriptionPreview": {
+    "pasteOnly": "Incolla",
+    "pasteOnlyDescription": "Ferma e incolla senza premere Invio",
     "label": "Anteprima",
     "listening": "In ascolto...",
     "polishing": "Rifinitura...",

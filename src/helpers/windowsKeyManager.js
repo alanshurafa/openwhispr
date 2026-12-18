@@ -9,6 +9,7 @@
  */
 
 const { spawn } = require("child_process");
+const { markHotkeyPress } = require("./submitOverride");
 const path = require("path");
 const EventEmitter = require("events");
 const fs = require("fs");
@@ -174,7 +175,14 @@ class WindowsKeyManager extends EventEmitter {
       return;
     }
 
+    if (line === "SHIFT_HELD") {
+      this._shiftHeld = true;
+      return;
+    }
+
     if (line === "KEY_DOWN") {
+      markHotkeyPress(this._shiftHeld === true);
+      this._shiftHeld = false;
       this.emit("key-down", key);
       return;
     }

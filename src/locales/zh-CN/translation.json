@@ -7157,6 +7157,8 @@
     "history": "历史记录"
   },
   "transcriptionPreview": {
+    "pasteOnly": "粘贴",
+    "pasteOnlyDescription": "停止并粘贴，不按 Enter",
     "label": "预览",
     "listening": "正在聆听...",
     "polishing": "正在润色...",

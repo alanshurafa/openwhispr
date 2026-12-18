@@ -7373,6 +7373,8 @@
     "history": "История"
   },
   "transcriptionPreview": {
+    "pasteOnly": "Вставить",
+    "pasteOnlyDescription": "Остановить и вставить без нажатия Enter",
     "label": "Предпросмотр",
     "listening": "Слушаю...",
     "polishing": "Полирую...",

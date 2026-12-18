@@ -684,6 +684,14 @@ export default function App() {
           contentVisible={liveTranscript.mounted && liveTranscriptEntrance.contentVisible}
           onCollapse={() => liveTranscript.close({ suppress: true })}
           onHoldChange={liveTranscript.holdFinal}
+          onPasteOnly={
+            isRecording
+              ? () => {
+                  window.electronAPI?.skipNextSubmit?.();
+                  void recording.stopRecording();
+                }
+              : undefined
+          }
         />
       </VoiceModePanelCore>
     </div>

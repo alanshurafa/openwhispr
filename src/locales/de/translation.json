@@ -7431,6 +7431,8 @@
     "history": "Verlauf"
   },
   "transcriptionPreview": {
+    "pasteOnly": "Einfügen",
+    "pasteOnlyDescription": "Stoppen und einfügen, ohne Enter zu drücken",
     "label": "Vorschau",
     "listening": "Hört zu...",
     "polishing": "Wird überarbeitet...",

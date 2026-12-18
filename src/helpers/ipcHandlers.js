@@ -428,6 +428,7 @@ const {
   createSustainedSystemAudioDetector,
 } = require("./meetingDiarizationInput");
 const { applySmartSpacing } = require("./smartSpacing");
+const { consumeSkipSubmit, markHotkeyPress } = require("./submitOverride");
 const { joinTranscriptSegments } = require("../utils/transcriptJoiner");
 const { applyAutoLearnSetting } = require("./autoLearnSetting");
 const {
@@ -5897,6 +5898,8 @@ class IPCHandlers {
       });
     });
 
+    ipcMain.on("skip-next-submit", () => markHotkeyPress(true));
+
     ipcMain.handle("paste-text", async (event, text, options) => {
       // An onboarding demo already puts the transcript in its own textarea from
       // the demo event, and that textarea is what has focus — pasting on top of
@@ -5909,6 +5912,7 @@ class IPCHandlers {
 
       // A raw paste lands exactly as given: no smart space, and no AutoLearn watching edits.
       const { raw, ...pasteOptions } = options ?? {};
+      if (consumeSkipSubmit()) delete pasteOptions.submitWithEnter;
 
       const mainWindow = this.windowManager?.mainWindow;
       const targetPid = this.textEditMonitor?.lastTargetPid || null;

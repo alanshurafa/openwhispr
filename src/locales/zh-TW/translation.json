@@ -7157,6 +7157,8 @@
     "history": "歷史記錄"
   },
   "transcriptionPreview": {
+    "pasteOnly": "貼上",
+    "pasteOnlyDescription": "停止並貼上，不按 Enter",
     "label": "預覽",
     "listening": "正在聆聽...",
     "polishing": "正在潤飾...",

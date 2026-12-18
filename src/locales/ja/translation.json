@@ -7157,6 +7157,8 @@
     "history": "履歴"
   },
   "transcriptionPreview": {
+    "pasteOnly": "貼り付け",
+    "pasteOnlyDescription": "停止して Enter を押さずに貼り付け",
     "label": "プレビュー",
     "listening": "聞き取り中...",
     "polishing": "整えています...",
