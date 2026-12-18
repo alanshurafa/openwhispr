@@ -2930,7 +2930,9 @@
         "autoPaste": "Automatic pasting",
         "autoPasteDescription": "Automatically paste transcribed text into the active app when dictation finishes",
         "keepInClipboard": "Keep transcription in clipboard",
-        "keepInClipboardDescription": "Keep dictated text in your clipboard so you can paste it manually if needed"
+        "keepInClipboardDescription": "Keep dictated text in your clipboard so you can paste it manually if needed",
+        "autoSubmit": "Press Enter after pasting",
+        "autoSubmitDescription": "Send the message straight away, as if you had pressed Enter (Windows only)"
       },
       "startup": {
         "launchAtLogin": "Launch at login",

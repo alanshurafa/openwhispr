@@ -2210,7 +2210,9 @@
         "autoPaste": "Pegado automático",
         "autoPasteDescription": "Pegar automáticamente el texto transcrito en la aplicación activa al finalizar el dictado",
         "keepInClipboard": "Mantener transcripción en el portapapeles",
-        "keepInClipboardDescription": "Mantener el texto dictado en el portapapeles para poder pegarlo manualmente si es necesario"
+        "keepInClipboardDescription": "Mantener el texto dictado en el portapapeles para poder pegarlo manualmente si es necesario",
+        "autoSubmit": "Pulsar Intro después de pegar",
+        "autoSubmitDescription": "Envía el mensaje al instante, como si hubieras pulsado Intro (solo Windows)"
       },
       "startup": {
         "launchAtLogin": "Abrir al iniciar sesión",

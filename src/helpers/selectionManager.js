@@ -337,8 +337,10 @@ class SelectionManager {
       }
 
       try {
+        // Editing a selection rewrites text in place, so it never submits.
+        const { submitWithEnter: _submit, ...replaceOptions } = options;
         const pasteResult = await this.clipboardManager._pasteText(replacement, {
-          ...options,
+          ...replaceOptions,
           restoreClipboard: options.restoreClipboard !== false,
         });
         await pasteResult?.restoreComplete;

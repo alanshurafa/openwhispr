@@ -2158,7 +2158,9 @@
         "autoPaste": "自动粘贴",
         "autoPasteDescription": "听写结束后自动将转录文本粘贴到当前活动的应用中",
         "keepInClipboard": "将转录内容保留在剪贴板",
-        "keepInClipboardDescription": "将听写文本保留在剪贴板中，以便在需要时手动粘贴"
+        "keepInClipboardDescription": "将听写文本保留在剪贴板中，以便在需要时手动粘贴",
+        "autoSubmit": "粘贴后按 Enter",
+        "autoSubmitDescription": "立即发送消息，就像按下了 Enter 一样（仅限 Windows）"
       },
       "startup": {
         "launchAtLogin": "登录时启动",

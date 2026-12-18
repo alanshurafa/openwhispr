@@ -929,6 +929,8 @@ export default function SettingsPage({
     setAutoPasteEnabled,
     keepTranscriptionInClipboard,
     setKeepTranscriptionInClipboard,
+    autoSubmitEnabled,
+    setAutoSubmitEnabled,
     floatingIconAutoHide,
     setFloatingIconAutoHide,
     startMinimized,
@@ -980,6 +982,8 @@ export default function SettingsPage({
       setAutoPasteEnabled: settings.setAutoPasteEnabled,
       keepTranscriptionInClipboard: settings.keepTranscriptionInClipboard,
       setKeepTranscriptionInClipboard: settings.setKeepTranscriptionInClipboard,
+      autoSubmitEnabled: settings.autoSubmitEnabled,
+      setAutoSubmitEnabled: settings.setAutoSubmitEnabled,
       floatingIconAutoHide: settings.floatingIconAutoHide,
       setFloatingIconAutoHide: settings.setFloatingIconAutoHide,
       startMinimized: settings.startMinimized,
@@ -2355,6 +2359,19 @@ export default function SettingsPage({
                       ariaLabel={t("settingsPage.general.clipboard.keepInClipboard")}
                       checked={keepTranscriptionInClipboard}
                       onChange={setKeepTranscriptionInClipboard}
+                    />
+                  </SettingsRow>
+                </SettingsPanelRow>
+                <SettingsPanelRow>
+                  <SettingsRow
+                    label={t("settingsPage.general.clipboard.autoSubmit")}
+                    description={t("settingsPage.general.clipboard.autoSubmitDescription")}
+                  >
+                    <Toggle
+                      ariaLabel={t("settingsPage.general.clipboard.autoSubmit")}
+                      checked={autoSubmitEnabled}
+                      onChange={setAutoSubmitEnabled}
+                      disabled={!autoPasteEnabled}
                     />
                   </SettingsRow>
                 </SettingsPanelRow>

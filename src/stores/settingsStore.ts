@@ -623,6 +623,7 @@ const BOOLEAN_SETTINGS = new Set([
   "isSignedIn",
   "autoPasteEnabled",
   "keepTranscriptionInClipboard",
+  "autoSubmitEnabled",
   "correctDictionaryWords",
   "dataRetentionEnabled",
   "saveDiscardedTranscriptions",
@@ -1337,6 +1338,7 @@ export interface SettingsState
   showTranscriptionPreview: boolean;
   autoPasteEnabled: boolean;
   keepTranscriptionInClipboard: boolean;
+  autoSubmitEnabled: boolean;
   correctDictionaryWords: boolean;
   noteFilesEnabled: boolean;
   noteFilesPath: string;
@@ -1691,6 +1693,7 @@ export interface SettingsState
   setShowTranscriptionPreview: (value: boolean) => void;
   setAutoPasteEnabled: (value: boolean) => void;
   setKeepTranscriptionInClipboard: (value: boolean) => void;
+  setAutoSubmitEnabled: (value: boolean) => void;
   setCorrectDictionaryWords: (value: boolean) => void;
   setNoteFilesEnabled: (value: boolean) => void;
   setNoteFilesPath: (value: string) => void;
@@ -2198,6 +2201,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   showTranscriptionPreview: readBoolean("showTranscriptionPreview", false),
   autoPasteEnabled: readBoolean("autoPasteEnabled", true),
   keepTranscriptionInClipboard: readBoolean("keepTranscriptionInClipboard", false),
+  autoSubmitEnabled: readBoolean("autoSubmitEnabled", false),
   correctDictionaryWords: readBoolean("correctDictionaryWords", false),
   noteFilesEnabled: readBoolean("noteFilesEnabled", false),
   noteFilesPath: readString("noteFilesPath", ""),
@@ -3104,6 +3108,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   setShowTranscriptionPreview: createBooleanSetter("showTranscriptionPreview"),
   setAutoPasteEnabled: createBooleanSetter("autoPasteEnabled"),
   setKeepTranscriptionInClipboard: createBooleanSetter("keepTranscriptionInClipboard"),
+  setAutoSubmitEnabled: createBooleanSetter("autoSubmitEnabled"),
   setCorrectDictionaryWords: createBooleanSetter("correctDictionaryWords"),
   setNoteFilesEnabled: createBooleanSetter("noteFilesEnabled"),
   setNoteFilesPath: createStringSetter("noteFilesPath"),

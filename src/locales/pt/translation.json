@@ -2122,7 +2122,9 @@
         "autoPaste": "Colagem automática",
         "autoPasteDescription": "Colar automaticamente o texto transcrito no aplicativo ativo ao finalizar o ditado",
         "keepInClipboard": "Manter transcrição na área de transferência",
-        "keepInClipboardDescription": "Manter o texto ditado na área de transferência para poder colar manualmente se necessário"
+        "keepInClipboardDescription": "Manter o texto ditado na área de transferência para poder colar manualmente se necessário",
+        "autoSubmit": "Pressionar Enter após colar",
+        "autoSubmitDescription": "Envia a mensagem na hora, como se você tivesse pressionado Enter (somente Windows)"
       },
       "startup": {
         "launchAtLogin": "Iniciar ao fazer login",

@@ -6153,7 +6153,9 @@
         "autoPaste": "لصق تلقائي",
         "autoPasteDescription": "لصق النص المفرَّغ تلقائيًا في التطبيق النشط عند انتهاء الإملاء",
         "keepInClipboard": "الاحتفاظ بالنص المفرَّغ في الحافظة",
-        "keepInClipboardDescription": "احتفظ بالنص المُملى في الحافظة حتى تتمكن من لصقه يدويًا إذا لزم الأمر"
+        "keepInClipboardDescription": "احتفظ بالنص المُملى في الحافظة حتى تتمكن من لصقه يدويًا إذا لزم الأمر",
+        "autoSubmit": "الضغط على Enter بعد اللصق",
+        "autoSubmitDescription": "يرسل الرسالة فورًا كما لو ضغطت Enter (Windows فقط)"
       },
       "startup": {
         "launchAtLogin": "بدء التشغيل عند تسجيل الدخول",

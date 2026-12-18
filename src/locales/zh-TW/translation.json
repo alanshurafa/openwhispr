@@ -2158,7 +2158,9 @@
         "autoPaste": "自動貼上",
         "autoPasteDescription": "聽寫結束後自動將轉錄文字貼上到目前使用中的應用程式",
         "keepInClipboard": "將轉錄內容保留在剪貼簿",
-        "keepInClipboardDescription": "將語音輸入的文字保留在剪貼簿中，以便在需要時手動貼上"
+        "keepInClipboardDescription": "將語音輸入的文字保留在剪貼簿中，以便在需要時手動貼上",
+        "autoSubmit": "貼上後按 Enter",
+        "autoSubmitDescription": "立即傳送訊息，就像按下 Enter 一樣（僅限 Windows）"
       },
       "startup": {
         "launchAtLogin": "登入時啟動",

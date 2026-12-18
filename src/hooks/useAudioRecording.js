@@ -1145,7 +1145,8 @@ export const useAudioRecording = (toast, options = {}) => {
           }
 
           const isStreaming = result.source?.includes("streaming");
-          const { autoPasteEnabled, keepTranscriptionInClipboard } = getSettings();
+          const { autoPasteEnabled, keepTranscriptionInClipboard, autoSubmitEnabled } =
+            getSettings();
 
           const persistencePromise = audioManagerRef.current
             .saveTranscription(result.text, result.rawText ?? result.text, {
@@ -1205,6 +1206,7 @@ export const useAudioRecording = (toast, options = {}) => {
 
           const pasteOptions = {
             restoreClipboard: !keepTranscriptionInClipboard,
+            ...(autoSubmitEnabled ? { submitWithEnter: true } : {}),
             allowClipboardFallback: isAccessibilitySkipped(),
             ...(pasteExactly ? { raw: true } : {}),
           };

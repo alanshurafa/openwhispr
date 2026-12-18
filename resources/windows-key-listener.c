@@ -322,6 +322,51 @@ DWORD ParseKeyCode(const char* keyName) {
     return (DWORD)atoi(keyName);
 }
 
+// Games where the hotkey is a game key: while one of them is in front the
+// press goes to the game and never starts a recording. Extra programs can be
+// listed in OPENWHISPR_HOTKEY_IGNORE_EXES, separated by semicolons.
+static char g_ignoreExes[1024] = "HeroesOfTheStorm_x64.exe;HeroesOfTheStorm.exe";
+static HWND g_lastForeground = NULL;
+static BOOL g_lastForegroundIgnored = FALSE;
+
+static void LoadIgnoreExes(void) {
+    const char* extra = getenv("OPENWHISPR_HOTKEY_IGNORE_EXES");
+    if (extra && *extra && strlen(g_ignoreExes) + strlen(extra) + 2 < sizeof(g_ignoreExes)) {
+        strcat(g_ignoreExes, ";");
+        strcat(g_ignoreExes, extra);
+    }
+}
+
+static BOOL ForegroundIsIgnored(void) {
+    HWND hwnd = GetForegroundWindow();
+    if (!hwnd) return FALSE;
+    if (hwnd == g_lastForeground) return g_lastForegroundIgnored;
+    g_lastForeground = hwnd;
+    g_lastForegroundIgnored = FALSE;
+
+    DWORD pid = 0;
+    GetWindowThreadProcessId(hwnd, &pid);
+    HANDLE proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!proc) return FALSE;
+    char path[MAX_PATH];
+    DWORD len = MAX_PATH;
+    BOOL ok = QueryFullProcessImageNameA(proc, 0, path, &len);
+    CloseHandle(proc);
+    if (!ok) return FALSE;
+    const char* exe = strrchr(path, '\\');
+    exe = exe ? exe + 1 : path;
+
+    char list[1024];
+    strcpy(list, g_ignoreExes);
+    for (char* tok = strtok(list, ";"); tok; tok = strtok(NULL, ";")) {
+        if (_stricmp(tok, exe) == 0) {
+            g_lastForegroundIgnored = TRUE;
+            break;
+        }
+    }
+    return g_lastForegroundIgnored;
+}
+
 LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
     if (nCode == HC_ACTION) {
         KBDLLHOOKSTRUCT* kbd = (KBDLLHOOKSTRUCT*)lParam;
@@ -391,7 +436,7 @@ LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
         if (kbd->vkCode == g_targetVk) {
             if (isKeyDown) {
                 // Only trigger if modifiers are satisfied and not already down
-                if (!g_isKeyDown && AreRequiredModifiersPressed()) {
+                if (!g_isKeyDown && AreRequiredModifiersPressed() && !ForegroundIsIgnored()) {
                     g_isKeyDown = TRUE;
                     g_chordReported = FALSE;
                     EnqueueOutputEvent(EVENT_KEY_DOWN);
@@ -521,6 +566,7 @@ int main(int argc, char* argv[]) {
     }
 
     // Install the low-level keyboard hook
+    LoadIgnoreExes();
     g_hook = SetWindowsHookEx(WH_KEYBOARD_LL, LowLevelKeyboardProc, NULL, 0);
     if (!g_hook) {
         fprintf(stderr, "Error: Failed to install keyboard hook (error %lu)\n", GetLastError());

@@ -2158,7 +2158,9 @@
         "autoPaste": "自動貼り付け",
         "autoPasteDescription": "ディクテーション完了後、文字起こしテキストをアクティブなアプリに自動的に貼り付けます",
         "keepInClipboard": "文字起こしをクリップボードに保持",
-        "keepInClipboardDescription": "必要に応じて手動で貼り付けできるよう、音声入力テキストをクリップボードに保持します"
+        "keepInClipboardDescription": "必要に応じて手動で貼り付けできるよう、音声入力テキストをクリップボードに保持します",
+        "autoSubmit": "貼り付け後に Enter を押す",
+        "autoSubmitDescription": "Enter を押したときと同じように、すぐにメッセージを送信します（Windows のみ）"
       },
       "startup": {
         "launchAtLogin": "ログイン時に起動",

@@ -298,11 +298,24 @@ static int SendMediaPlayPause(void) {
     return (SendInput(2, inputs, sizeof(INPUT)) == 2) ? 0 : 1;
 }
 
+/* Submit after a paste: Enter, tagged like every other synthetic key so the
+   key listener ignores it. */
+static int SendEnter(void) {
+    INPUT inputs[2];
+    ZeroMemory(inputs, sizeof(inputs));
+
+    SetKey(&inputs[0], VK_RETURN, 0);
+    SetKey(&inputs[1], VK_RETURN, KEYEVENTF_KEYUP);
+
+    return (SendInput(2, inputs, sizeof(INPUT)) == 2) ? 0 : 1;
+}
+
 int main(int argc, char* argv[]) {
     BOOL detectOnly = FALSE;
     BOOL copyMode = FALSE;
     BOOL capabilitiesOnly = FALSE;
     BOOL mediaPlayPause = FALSE;
+    BOOL submitEnter = FALSE;
     HWND restoreWindow = NULL;
 
     for (int i = 1; i < argc; i++) {
@@ -314,6 +327,8 @@ int main(int argc, char* argv[]) {
             capabilitiesOnly = TRUE;
         } else if (strcmp(argv[i], "--media-play-pause") == 0) {
             mediaPlayPause = TRUE;
+        } else if (strcmp(argv[i], "--enter") == 0) {
+            submitEnter = TRUE;
         } else if (strcmp(argv[i], "--restore-window") == 0 && i + 1 < argc) {
             /* Base 16: the handle comes back exactly as --detect-only printed
                it with "TARGET %p" (hex, with or without an 0x prefix). */
@@ -322,7 +337,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (capabilitiesOnly) {
-        printf("paste-v1 selection-copy-v1 target-identity-v1 focus-restore-v1 media-key-v1\n");
+        printf("paste-v1 selection-copy-v1 target-identity-v1 focus-restore-v1 media-key-v1 submit-enter-v1\n");
         return 0;
     }
 
@@ -406,11 +421,24 @@ int main(int argc, char* argv[]) {
 
     Sleep(20);
 
+    /* Chromium and Electron apps apply a paste asynchronously; Enter sent
+       straight after Ctrl+V can submit the box before the text is in it. */
+    BOOL entered = FALSE;
+    if (submitEnter && !copyMode) {
+        Sleep(80);
+        if (SendEnter() != 0) {
+            fprintf(stderr, "ERROR: SendInput Enter failed (error %lu)\n", GetLastError());
+            return 1;
+        }
+        entered = TRUE;
+    }
+
     if (copyMode) {
         printf("COPY_OK %p %s %s\n", (void*)hwnd, className,
                isTerminal ? "ctrl+shift+c" : "ctrl+c");
     } else {
-        printf("PASTE_OK %s %s\n", className, isTerminal ? "ctrl+shift+v" : "ctrl+v");
+        printf("PASTE_OK %s %s%s\n", className, isTerminal ? "ctrl+shift+v" : "ctrl+v",
+               entered ? " enter" : "");
     }
     fflush(stdout);
 

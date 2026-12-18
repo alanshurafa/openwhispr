@@ -2158,7 +2158,9 @@
         "autoPaste": "Incollaggio automatico",
         "autoPasteDescription": "Incolla automaticamente il testo trascritto nell'app attiva al termine della dettatura",
         "keepInClipboard": "Mantieni la trascrizione negli appunti",
-        "keepInClipboardDescription": "Mantieni il testo dettato negli appunti per poterlo incollare manualmente se necessario"
+        "keepInClipboardDescription": "Mantieni il testo dettato negli appunti per poterlo incollare manualmente se necessario",
+        "autoSubmit": "Premi Invio dopo aver incollato",
+        "autoSubmitDescription": "Invia subito il messaggio, come se avessi premuto Invio (solo Windows)"
       },
       "startup": {
         "launchAtLogin": "Avvia all'accesso",

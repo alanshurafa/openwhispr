@@ -1568,6 +1568,7 @@ class ClipboardManager {
         // and pastes into the current foreground — the pre-fix behavior.
         const args =
           options.targetWindow != null ? ["--restore-window", String(options.targetWindow)] : [];
+        if (options.submitWithEnter === true) args.push("--enter");
 
         this.safeLog("⚡ Windows fast-paste starting", { targetWindow: options.targetWindow });
 
@@ -1669,7 +1670,10 @@ class ClipboardManager {
             "-ExecutionPolicy",
             "Bypass",
             "-Command",
-            "[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms');[System.Windows.Forms.SendKeys]::SendWait('^v')",
+            "[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms');[System.Windows.Forms.SendKeys]::SendWait('^v')" +
+              (options.submitWithEnter === true
+                ? ";Start-Sleep -Milliseconds 100;[System.Windows.Forms.SendKeys]::SendWait('{ENTER}')"
+                : ""),
           ],
           { windowsHide: true, env: windowsPowerShellEnv() }
         );

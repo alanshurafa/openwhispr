@@ -2930,7 +2930,9 @@
         "autoPaste": "Automatisches Einfügen",
         "autoPasteDescription": "Transkribierten Text nach dem Diktieren automatisch in die aktive App einfügen",
         "keepInClipboard": "Transkription in der Zwischenablage behalten",
-        "keepInClipboardDescription": "Diktierten Text in der Zwischenablage behalten, damit Sie ihn bei Bedarf manuell einfügen können"
+        "keepInClipboardDescription": "Diktierten Text in der Zwischenablage behalten, damit Sie ihn bei Bedarf manuell einfügen können",
+        "autoSubmit": "Nach dem Einfügen Enter drücken",
+        "autoSubmitDescription": "Sendet die Nachricht sofort, als hättest du Enter gedrückt (nur Windows)"
       },
       "startup": {
         "launchAtLogin": "Beim Anmelden starten",
