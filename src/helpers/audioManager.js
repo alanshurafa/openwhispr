@@ -237,6 +237,7 @@ import {
   getEffectiveDictionaryWords,
   matchedSnippetTriggers,
   hasOnlyGroundedSnippetExpansions,
+  findSnippetTriggerRanges,
   preservesSnippetExpansions,
   standaloneSnippetTrigger,
   getPersonalDictionaryWords,
@@ -3373,7 +3374,9 @@ class AudioManager {
     return correctDictionaryWords(
       text,
       getEffectiveDictionaryWords(settings),
-      getBaseLanguageCode(this.getEffectiveSttLanguage(settings))
+      getBaseLanguageCode(this.getEffectiveSttLanguage(settings)),
+      // A trigger that already reads right must reach snippet expansion unchanged.
+      findSnippetTriggerRanges(text, settings.snippets)
     );
   }
 
