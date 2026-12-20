@@ -21,6 +21,7 @@ import { useTranscriptionContextAllowed } from "./hooks/usePolicy";
 import { meetingStartRefusalKey } from "./helpers/trayActionPolicy";
 import { VoicePill } from "./components/dictation/VoicePill";
 import { LiveTranscriptPanel } from "./components/dictation/LiveTranscriptPanel";
+import { liveTranscriptEdit } from "./utils/liveTranscriptEdit";
 import { VoiceModePanelCore } from "./components/dictation/VoiceModePanelCore";
 import { PillTooltip } from "./components/dictation/PillTooltip";
 import { PillCommandMenu } from "./components/dictation/PillCommandMenu";
@@ -692,6 +693,20 @@ export default function App() {
                 }
               : undefined
           }
+          onBeginEdit={
+            isRecording && !isAssistantVoice
+              ? () => {
+                  liveTranscriptEdit.begin();
+                  void window.electronAPI?.setLiveEditFocus?.(true);
+                  void recording.stopRecording();
+                }
+              : undefined
+          }
+          editing={liveTranscript.edit.active}
+          editText={liveTranscript.edit.finalText}
+          onEditChange={(value) => liveTranscriptEdit.setDraft(value)}
+          onEditCommit={(submit) => liveTranscriptEdit.commit(submit)}
+          onEditCancel={() => liveTranscriptEdit.cancel()}
         />
       </VoiceModePanelCore>
     </div>

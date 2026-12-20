@@ -49,6 +49,7 @@ import {
 import { canStartDictation } from "../utils/dictationReadiness";
 import { recordCleanupFailure } from "../stores/cleanupFailureStore";
 import { subscribeAuthBoundary } from "../lib/authRequestContext";
+import { liveTranscriptEdit } from "../utils/liveTranscriptEdit";
 
 // Maps a failed selection-replacement code to its `selectionEditing.*` toast
 // detail key; unlisted codes fall back to the generic "unavailable" message.
@@ -1005,6 +1006,7 @@ export const useAudioRecording = (toast, options = {}) => {
           const transcribedText = result.text?.trim();
 
           if (!transcribedText) {
+            liveTranscriptEdit.cancel();
             window.electronAPI?.hideDictationPreview?.();
             showDictationError({
               title: t("hooks.audioRecording.noAudio.title"),
@@ -1054,6 +1056,21 @@ export const useAudioRecording = (toast, options = {}) => {
               getSettings().snippets,
               getSettings().uiLanguage
             );
+          }
+
+          // The transcript was clicked while recording: hold the paste until
+          // the user has corrected it, then paste what they left.
+          let editedSubmit = "default";
+          if (liveTranscriptEdit.getState().active) {
+            const edited = await liveTranscriptEdit.awaitEdit(result.text);
+            if (!edited) {
+              window.electronAPI?.hideDictationPreview?.();
+              return;
+            }
+            result.text = edited.text;
+            editedSubmit = edited.submit;
+            pasteExactly = true;
+            if (editedSubmit === false) window.electronAPI?.skipNextSubmit?.();
           }
 
           setTranscript(result.text);
@@ -1206,7 +1223,7 @@ export const useAudioRecording = (toast, options = {}) => {
 
           const pasteOptions = {
             restoreClipboard: !keepTranscriptionInClipboard,
-            ...(autoSubmitEnabled ? { submitWithEnter: true } : {}),
+            ...(autoSubmitEnabled || editedSubmit === true ? { submitWithEnter: true } : {}),
             allowClipboardFallback: isAccessibilitySkipped(),
             ...(pasteExactly ? { raw: true } : {}),
           };

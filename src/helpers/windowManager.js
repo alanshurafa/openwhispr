@@ -1050,8 +1050,35 @@ class WindowManager {
     return Boolean(this.agentWindow?.isRecording());
   }
 
+  // Click-to-edit on the live transcript: the pill takes keyboard focus while
+  // the user corrects the text, and gives it up before the paste. The paste
+  // target captured when recording began is left alone meanwhile.
+  setLiveEditActive(active) {
+    const win = this.mainWindow;
+    this._liveEditActive = active;
+    if (!win || win.isDestroyed()) return { success: false };
+    if (active) {
+      if (process.platform !== "linux") win.setFocusable(true);
+      win.setIgnoreMouseEvents(false);
+      win.show();
+      win.focus();
+    } else {
+      if (process.platform !== "darwin") win.blur();
+      if (process.platform !== "linux") win.setFocusable(false);
+    }
+    return { success: true };
+  }
+
   _sendDictationToggle(channel, inputKind) {
     if (!this._isOnboardingInputAllowed(inputKind)) return;
+    // While a transcript is being edited the hotkey pastes it; it must not
+    // recapture the paste target (the pill itself is in front) or start a take.
+    if (this._liveEditActive) {
+      if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+        this.mainWindow.webContents.send("live-edit-commit");
+      }
+      return;
+    }
     if (this._shouldBlockDictationInput()) {
       return;
     }

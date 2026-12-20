@@ -5899,6 +5899,9 @@ class IPCHandlers {
     });
 
     ipcMain.on("skip-next-submit", () => markHotkeyPress(true));
+    ipcMain.handle("live-edit-focus", (_event, active) =>
+      this.windowManager.setLiveEditActive(active === true)
+    );
 
     ipcMain.handle("paste-text", async (event, text, options) => {
       // An onboarding demo already puts the transcript in its own textarea from
