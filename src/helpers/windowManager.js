@@ -1119,16 +1119,20 @@ class WindowManager {
     return { success: true };
   }
 
+  // While a transcript is being edited the dictation shortcut pastes it; it
+  // must not recapture the paste target (the pill itself is in front) or start
+  // a take.
+  _commitLiveEdit() {
+    if (!this._liveEditActive) return false;
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+      this.mainWindow.webContents.send("live-edit-commit");
+    }
+    return true;
+  }
+
   _sendDictationToggle(channel, inputKind) {
     if (!this._isOnboardingInputAllowed(inputKind)) return;
-    // While a transcript is being edited the hotkey pastes it; it must not
-    // recapture the paste target (the pill itself is in front) or start a take.
-    if (this._liveEditActive) {
-      if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-        this.mainWindow.webContents.send("live-edit-commit");
-      }
-      return;
-    }
+    if (this._commitLiveEdit()) return;
     if (this._shouldBlockDictationInput()) {
       return;
     }
@@ -1314,6 +1318,7 @@ class WindowManager {
 
   sendStartDictation() {
     if (!this._isOnboardingInputAllowed("dictation")) return;
+    if (this._commitLiveEdit()) return;
     if (this._shouldBlockDictationInput()) {
       return;
     }

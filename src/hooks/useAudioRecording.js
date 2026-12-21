@@ -1126,6 +1126,7 @@ export const useAudioRecording = (toast, options = {}) => {
         if (result.success) {
           dictationErrorGenerationRef.current += 1;
           dismissDictationError?.();
+          liveTranscriptEdit.expectResult();
           const transcribedText = result.text?.trim();
 
           if (!transcribedText) {
@@ -1146,9 +1147,9 @@ export const useAudioRecording = (toast, options = {}) => {
             (result.assistantConversation || getSettings().snippets?.length > 0) &&
             (await window.electronAPI?.accountChangedSince?.(result.analyticsOccurredAt));
 
-          if (sameOwner && !sameOwner()) {
-            // Its managed route was left, so it is neither pasted nor answered on
-            // another one. The transcript stays on this device, as any dictation's does.
+          // Its managed route was left, so it is neither pasted nor answered on
+          // another one. The transcript stays on this device, as any dictation's does.
+          const keepForOwnerThatLeft = async () => {
             const persisted = await audioManagerRef.current
               .saveTranscription(result.text, result.rawText ?? result.text, {
                 clientTranscriptionId: result.clientTranscriptionId,
@@ -1165,6 +1166,10 @@ export const useAudioRecording = (toast, options = {}) => {
                   getSettings().dataRetentionEnabled
                 )
             );
+          };
+          if (sameOwner && !sameOwner()) {
+            liveTranscriptEdit.cancel();
+            await keepForOwnerThatLeft();
             return;
           }
 
@@ -1172,6 +1177,7 @@ export const useAudioRecording = (toast, options = {}) => {
           // expansion is a dictation convenience and can otherwise mutate a
           // legitimate replacement that happens to contain a snippet trigger.
           let pasteExactly = false;
+          let pasteRequested = false;
           if (!result.selectionEdit?.sessionId && !outlivedAccount) {
             const { snippets, uiLanguage } = getSettings();
             const standaloneTrigger = standaloneSnippetTrigger(result.text, snippets);
@@ -1185,16 +1191,30 @@ export const useAudioRecording = (toast, options = {}) => {
 
           // The transcript was clicked while recording: hold the paste until
           // the user has corrected it, then paste what they left.
+          // Selection edits and assistant commands are not dictations to correct.
           let editedSubmit = "default";
-          if (liveTranscriptEdit.getState().active) {
+          if (result.selectionEdit?.sessionId || result.assistantConversation || outlivedAccount) {
+            liveTranscriptEdit.cancel();
+          } else if (liveTranscriptEdit.getState().active) {
             const edited = await liveTranscriptEdit.awaitEdit(result.text);
             if (!edited) {
               window.electronAPI?.hideDictationPreview?.();
               return;
             }
-            result.text = edited.text;
+            if (edited.text !== result.text) {
+              result.text = edited.text;
+              pasteExactly = true;
+            }
+            // The editor can stay open for any length of time.
+            if (sameOwner && !sameOwner()) {
+              window.electronAPI?.hideDictationPreview?.();
+              await keepForOwnerThatLeft();
+              return;
+            }
+            // Paste, Ctrl+Enter and the shortcut all ask for a paste, whatever
+            // auto-paste is set to.
+            pasteRequested = true;
             editedSubmit = edited.submit;
-            pasteExactly = true;
             if (editedSubmit === false) window.electronAPI?.skipNextSubmit?.();
           }
 
@@ -1302,9 +1322,10 @@ export const useAudioRecording = (toast, options = {}) => {
             ? undefined
             : result.deliveryOverrides;
           const autoPasteEnabled =
-            typeof deliveryOverrides?.autoPaste === "boolean"
+            pasteRequested ||
+            (typeof deliveryOverrides?.autoPaste === "boolean"
               ? deliveryOverrides.autoPaste
-              : globalAutoPasteEnabled;
+              : globalAutoPasteEnabled);
           // Copy-only rules always write to clipboard even when global keep-in-clipboard is off.
           const keepTranscriptionInClipboard =
             deliveryOverrides?.autoPaste === false

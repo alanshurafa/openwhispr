@@ -723,7 +723,12 @@ export default function App() {
               ? () => {
                   liveTranscriptEdit.begin();
                   void window.electronAPI?.setLiveEditFocus?.(true);
-                  void recording.stopRecording();
+                  // A stop that was refused leaves the take running, so the
+                  // shortcut must keep stopping it.
+                  recording.stopRecording().then(
+                    (stopped) => stopped || liveTranscriptEdit.cancel(),
+                    () => liveTranscriptEdit.cancel()
+                  );
                 }
               : undefined
           }
