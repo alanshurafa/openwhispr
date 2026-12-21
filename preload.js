@@ -1488,7 +1488,8 @@ const fullElectronApi = {
   // Notify main process of activation mode changes (for Windows Push-to-Talk)
   notifyActivationModeChanged: (mode) => ipcRenderer.send("activation-mode-changed", mode),
   skipNextSubmit: () => ipcRenderer.send("skip-next-submit"),
-  setLiveEditFocus: (active) => ipcRenderer.invoke("live-edit-focus", active === true),
+  setLiveEditFocus: (active, restoreTarget) =>
+    ipcRenderer.invoke("live-edit-focus", active === true, restoreTarget === true),
   onLiveEditCommit: registerListener("live-edit-commit", (callback) => () => callback()),
   notifyHotkeyChanged: (hotkey) => ipcRenderer.send("hotkey-changed", hotkey),
   registerMeetingHotkey: (hotkey) => ipcRenderer.invoke("register-meeting-hotkey", hotkey),

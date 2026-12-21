@@ -3993,6 +3993,11 @@ declare global {
 
       // Windows Push-to-Talk notifications
       notifyActivationModeChanged?: (mode: "tap" | "push") => void;
+      setLiveEditFocus?: (
+        active: boolean,
+        restoreTarget?: boolean
+      ) => Promise<{ success: boolean }>;
+      onLiveEditCommit?: (callback: () => void) => () => void;
       notifyHotkeyChanged?: (hotkey: string) => void;
       registerMeetingHotkey?: (hotkey: string) => Promise<{ success: boolean; message?: string }>;
       notifyFloatingIconAutoHideChanged?: (enabled: boolean) => void;

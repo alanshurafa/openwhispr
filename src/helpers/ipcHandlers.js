@@ -6436,8 +6436,8 @@ class IPCHandlers {
     });
 
     ipcMain.on("skip-next-submit", () => markHotkeyPress(true));
-    ipcMain.handle("live-edit-focus", (_event, active) =>
-      this.windowManager.setLiveEditActive(active === true)
+    ipcMain.handle("live-edit-focus", (_event, active, restoreTarget) =>
+      this.windowManager.setLiveEditActive(active === true, restoreTarget === true)
     );
 
     ipcMain.handle("paste-text", async (event, text, options) => {
